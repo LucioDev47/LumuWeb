@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumu Web — Reproductor de Música</title>
+    <link rel="icon" type="image/png" href="/lumu-icon.png">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="desktop-shell" id="desktopShell">
+        <!-- Barra Lateral Izquierda (Navegación + Biblioteca + Playlists) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand" id="brandHomeBtn" title="Ir a Inicio">
+                <img src="/lumu-icon.png" alt="Lumu" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-name">Lumu</span>
+                    <span class="brand-badge" id="sidebarModeBadge">Online</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Navegación principal">
+                <button class="side-link active" data-nav="home">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                    <span>Inicio</span>
+                </button>
+                <button class="side-link" data-nav="search">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span>Buscador</span>
+                </button>
+                <button class="side-link" data-nav="library">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1ZM10 4h4v16h-4V4ZM16 5l4-1v16l-4-1V5Z"/></svg>
+                    <span>Biblioteca</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-section-label">Tu Biblioteca</div>
+            <nav class="sidebar-nav compact" aria-label="Secciones de biblioteca">
+                <button class="side-link" data-lib="favorites">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.2-8.5C1.3 9.7 2.8 6 6.5 5.4A5 5 0 0 1 12 8a5 5 0 0 1 5.5-2.6c3.7.6 5.2 4.3 3.7 7.1C19 16.5 12 21 12 21Z"/></svg>
+                    <span>Favoritas</span>
+                    <span class="side-count" id="sideFavCount">0</span>
+                </button>
+                <button class="side-link" data-lib="artists">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>
+                    <span>Artistas</span>
+                    <span class="side-count" id="sideArtCount">0</span>
+                </button>
+                <button class="side-link" data-lib="albums">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+                    <span>Álbumes</span>
+                    <span class="side-count" id="sideAlbCount">0</span>
+                </button>
+                <button class="side-link" data-lib="downloads">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                    <span>Descargas</span>
+                    <span class="side-count" id="sideDlCount">0</span>
+                </button>
+                <button class="side-link" data-lib="local">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                    <span>Música Local</span>
+                    <span class="side-count" id="sideLocCount">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-section-header">
+                <span class="sidebar-section-label">Playlists Online</span>
+                <button class="icon-btn xs" id="sidebarNewPlBtn" title="Crear nueva playlist">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </div>
+            <div class="sidebar-playlists" id="sidebarPlaylists"></div>
+
+            <div class="sidebar-footer">
+                <button class="side-link" id="sidebarLoadLocalBtn">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 19h16"/></svg>
+                    <span>Cargar MP3 / FLAC</span>
+                </button>
+                <button class="side-link" id="sidebarSettingsBtn">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+                    <span>Ajustes</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área Principal (Topbar + Contenido) -->
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn sm mobile-menu-btn" id="mobileMenuBtn" title="Menú">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </button>
+                    <div class="nav-history-group">
+                        <button class="icon-btn sm" id="navBackBtn" title="Atrás" disabled>
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <button class="icon-btn sm" id="navForwardBtn" title="Adelante" disabled>
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                    <div class="global-search-box">
+                        <svg class="ico muted-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="text" id="globalSearchInput" placeholder="Buscar canciones, artistas o álbumes en YouTube... (presiona /)" autocomplete="off">
+                        <button class="icon-btn xs hidden" id="globalSearchClear" title="Limpiar búsqueda">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button class="icon-btn sm" id="quickThemeBtn" title="Cambiar tema claro/oscuro">
+                        <svg class="ico" id="quickThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                    </button>
+                    <button class="icon-btn sm" id="toggleRightPanelBtn" title="Mostrar/ocultar panel de letra y cola (L)">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+                    </button>
+                    <button class="icon-btn sm" id="topbarSettingsBtn" title="Ajustes">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <main id="mainContent" class="main-content"></main>
+        </div>
+
+        <!-- Panel Derecho Plegable (Letra sincronizada y Cola de reproducción) -->
+        <aside class="right-panel" id="rightPanel">
+            <div class="rp-header">
+                <div class="rp-tabs">
+                    <button class="rp-tab active" data-rp="lyrics">Letra</button>
+                    <button class="rp-tab" data-rp="queue">Cola</button>
+                </div>
+                <button class="icon-btn xs" id="closeRightPanelBtn" title="Ocultar panel">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rp-body" id="rightPanelBody"></div>
+        </aside>
+
+        <!-- Barra de Reproducción Inferior Fija (Estilo Escritorio) -->
+        <footer class="player-bar" id="playerBar">
+            <!-- Izquierda: Carátula + Título Marquee + Artista + Favorito -->
+            <div class="pb-left">
+                <button class="pb-art-btn" id="pbOpenFullBtn" title="Abrir reproductor a pantalla completa (F)">
+                    <div class="pb-art" id="pbArt">
+                        <span class="music-glyph">♫</span>
+                    </div>
+                    <span class="pb-art-expand">⤢</span>
+                </button>
+                <div class="pb-meta">
+                    <div class="marquee-wrap" id="pbTitleWrap">
+                        <span class="pb-title marquee-text" id="pbTitle">Sin pista seleccionada</span>
+                    </div>
+                    <button class="pb-artist-link" id="pbArtistBtn">Lumu Web</button>
+                </div>
+                <button class="icon-btn sm" id="pbFavBtn" title="Marcar como favorita">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.2-8.5C1.3 9.7 2.8 6 6.5 5.4A5 5 0 0 1 12 8a5 5 0 0 1 5.5-2.6c3.7.6 5.2 4.3 3.7 7.1C19 16.5 12 21 12 21Z"/></svg>
+                </button>
+            </div>
+
+            <!-- Centro: Controles de transporte + Seekbar -->
+            <div class="pb-center">
+                <div class="pb-controls">
+                    <button class="icon-btn sm" id="pbShuffleBtn" title="Modo aleatorio">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                    </button>
+                    <button class="icon-btn sm" id="pbPrevBtn" title="Anterior">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                    </button>
+                    <button class="play-circle-md" id="pbPlayBtn" title="Reproducir / Pausar (Espacio)">▶</button>
+                    <button class="icon-btn sm" id="pbNextBtn" title="Siguiente">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+                    </button>
+                    <button class="icon-btn sm" id="pbTimerBtn" title="Temporizador">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+                    </button>
+                </div>
+                <div class="pb-seek-row">
+                    <span class="time-label" id="pbCurrentTime">0:00</span>
+                    <input type="range" id="pbSeekSlider" class="range-slider" min="0" max="100" value="0" step="1">
+                    <span class="time-label" id="pbDurationTime">0:00</span>
+                </div>
+            </div>
+
+            <!-- Derecha: Letras + Cola + Volumen + Opciones + Expandir -->
+            <div class="pb-right">
+                <span class="timer-pill hidden" id="pbTimerBadge"></span>
+                <button class="icon-btn sm" id="pbLyricsBtn" title="Letra sincronizada (L)">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </button>
+                <button class="icon-btn sm" id="pbQueueBtn" title="Cola de reproducción">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h10M18 11v7l4-3.5-4-3.5Z"/></svg>
+                </button>
+                <div class="volume-control">
+                    <button class="icon-btn sm" id="pbMuteBtn" title="Silenciar (M)">
+                        <svg class="ico" id="pbVolumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+                    </button>
+                    <input type="range" id="pbVolumeSlider" class="range-slider volume-slider" min="0" max="100" value="85" step="1" title="Volumen">
+                </div>
+                <div class="menu-anchor">
+                    <button class="icon-btn sm" id="pbMenuBtn" title="Más opciones">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                    </button>
+                    <div class="dropdown-menu dropup hidden" id="pbMenu">
+                        <button class="dropdown-item" data-menu="artist">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>
+                            <span>Ir al artista</span>
+                        </button>
+                        <button class="dropdown-item" data-menu="album">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+                            <span>Ir al álbum</span>
+                        </button>
+                        <button class="dropdown-item" data-menu="credits">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                            <span>Créditos</span>
+                        </button>
+                        <button class="dropdown-item" data-menu="timer">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+                            <span>Temporizador</span>
+                        </button>
+                        <button class="dropdown-item" data-menu="download" id="pbDownloadAction">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                            <span>Descargar</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-btn sm" id="pbExpandBtn" title="Pantalla completa (F)">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Backdrop móvil para sidebar -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Reproductor Inmersivo a Pantalla Completa (Diseño 2 columnas en PC) -->
+    <section id="fullPlayerOverlay" class="full-player-overlay" aria-hidden="true">
+        <div id="fullPlayerBody" class="full-player-body">
+            <header class="fp-header">
+                <button class="icon-btn" id="fpBackBtn" title="Cerrar (Esc)">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="fp-header-center">
+                    <div class="fp-header-title" id="fpHeaderTitle">Reproduciendo</div>
+                    <div class="fp-timer-badge hidden" id="fpTimerBadge"></div>
+                </div>
+                <div class="fp-header-actions">
+                    <div class="menu-anchor">
+                        <button class="icon-btn" id="fpMenuBtn" title="Opciones">
+                            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                        </button>
+                        <div class="dropdown-menu hidden" id="fpMenu">
+                            <button class="dropdown-item" data-menu="artist">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>
+                                <span>Ir al artista</span>
+                            </button>
+                            <button class="dropdown-item" data-menu="album">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+                                <span>Ir al álbum</span>
+                            </button>
+                            <button class="dropdown-item" data-menu="credits">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                <span>Créditos</span>
+                            </button>
+                            <button class="dropdown-item" data-menu="timer">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+                                <span>Temporizador</span>
+                            </button>
+                            <button class="dropdown-item" data-menu="download" id="fpDownloadAction">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                                <span>Descargar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="fp-desktop-grid">
+                <!-- Columna Izquierda: Carátula Circular + Metadata + Controles -->
+                <div class="fp-left-col">
+                    <div class="fp-artwork-stage">
+                        <div class="fp-artwork-circle" id="fpArtworkCircle">
+                            <span class="music-glyph-lg">♫</span>
+                        </div>
+                    </div>
+
+                    <div class="fp-meta-row">
+                        <button class="icon-btn" id="fpShuffleBtn" title="Aleatorio">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                        </button>
+                        <div class="fp-meta-center">
+                            <div class="marquee-wrap centered" id="fpTitleWrap">
+                                <span class="fp-title marquee-text" id="fpTitle">Título</span>
+                            </div>
+                            <div class="fp-subtitle" id="fpSubtitle">Artista • Álbum</div>
+                        </div>
+                        <button class="icon-btn" id="fpFavBtn" title="Favorito">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.2-8.5C1.3 9.7 2.8 6 6.5 5.4A5 5 0 0 1 12 8a5 5 0 0 1 5.5-2.6c3.7.6 5.2 4.3 3.7 7.1C19 16.5 12 21 12 21Z"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="fp-seek-wrap">
+                        <input type="range" id="fpSeekSlider" class="range-slider" min="0" max="100" value="0" step="1">
+                        <div class="fp-time-row">
+                            <span id="fpCurrentTime">0:00</span>
+                            <span id="fpDurationTime">0:00</span>
+                        </div>
+                    </div>
+
+                    <div class="fp-controls-row">
+                        <button class="icon-btn lg" id="fpPrevBtn" title="Anterior">
+                            <svg class="ico lg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                        </button>
+                        <button class="play-circle-lg" id="fpPlayBtn" title="Reproducir / Pausar">▶</button>
+                        <button class="icon-btn lg" id="fpNextBtn" title="Siguiente">
+                            <svg class="ico lg" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Letras Sincronizadas / Cola -->
+                <div class="fp-right-col">
+                    <div class="fp-side-tabs">
+                        <button class="rp-tab active" data-fp-side="lyrics">Letra sincronizada</button>
+                        <button class="rp-tab" data-fp-side="queue">A continuación</button>
+                    </div>
+                    <div id="fpSideContent" class="fp-lyrics-stage"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mosaico flotante de Créditos con desenfoque alrededor -->
+        <div id="creditsOverlay" class="credits-scrim hidden">
+            <div class="credits-modal" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>Créditos</h3>
+                    <button class="icon-btn sm" id="closeCreditsBtn">✕</button>
+                </div>
+                <div id="creditsBody" class="credits-body"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diálogo Genérico (Temporizador / Playlists) -->
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+        <div class="modal-card" id="modalCard" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Input oculto para cargar archivos MP3/FLAC locales -->
+    <input type="file" id="localFilesInput" accept=".mp3,.flac,audio/*" multiple class="hidden">
+
+    <!-- Elemento HTML5 Audio -->
+    <audio id="audioEl" preload="metadata"></audio>
+
+    <script src="/app.js"></script>
+</body>
+</html>
